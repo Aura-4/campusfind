@@ -48,8 +48,9 @@ export function ProfilePage() {
       navigate('/student/help')
     } else if (label === 'Privacy & Security') {
       navigate('/student/privacy')
+    } else if (label === 'Personal Information') {
+      navigate('/student/personal')
     }
-    // Personal Information can be expanded later
   }
 
   const isAdmin = user?.role === 'admin' || user?.role === 'hod'

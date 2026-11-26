@@ -1,7 +1,7 @@
 /**
  * BottomNav — fixed bottom navigation on ALL screen sizes.
- * Mobile: compact. Desktop: same bar, wider spacing, slightly larger touch targets.
- * Contains: Home | Search | Report (centre) | Claims | Profile
+ * Three items: Home | Report (centre) | Claims
+ * No Search or Profile tabs.
  */
 import { NavLink, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/store'
@@ -13,16 +13,6 @@ function HomeIcon({ active }: { active: boolean }) {
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
       <path d="M3 12L12 3l9 9" stroke={c} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
       <path d="M5 10v11h5v-6h4v6h5V10" stroke={c} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-  )
-}
-
-function SearchIcon({ active }: { active: boolean }) {
-  const c = active ? '#112240' : '#9ca3af'
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-      <circle cx="11" cy="11" r="7" stroke={c} strokeWidth="2"/>
-      <path d="M21 21l-4.35-4.35" stroke={c} strokeWidth="2" strokeLinecap="round"/>
     </svg>
   )
 }
@@ -42,16 +32,6 @@ function ClipboardIcon({ active }: { active: boolean }) {
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
       <rect x="8" y="2" width="8" height="4" rx="1" stroke={c} strokeWidth="2"/>
       <path d="M5 4h2a2 2 0 002 2h6a2 2 0 002-2h2a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z" stroke={c} strokeWidth="2"/>
-    </svg>
-  )
-}
-
-function UserIcon({ active }: { active: boolean }) {
-  const c = active ? '#112240' : '#9ca3af'
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-      <circle cx="12" cy="8" r="4" stroke={c} strokeWidth="2"/>
-      <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke={c} strokeWidth="2" strokeLinecap="round"/>
     </svg>
   )
 }
@@ -91,8 +71,8 @@ export function BottomNav() {
                  flex items-center max-w-screen-2xl mx-auto h-20"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
+      {/* Home */}
       {navItem('/dashboard', 'Home', HomeIcon)}
-      {navItem('/items', 'Search', SearchIcon)}
 
       {/* Centre Report button — elevated circle */}
       <NavLink
@@ -110,8 +90,8 @@ export function BottomNav() {
         )}
       </NavLink>
 
+      {/* Claims */}
       {navItem('/claims', 'Claims', ClipboardIcon)}
-      {navItem('/profile', 'Profile', UserIcon)}
     </nav>
   )
 }

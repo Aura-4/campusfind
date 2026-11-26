@@ -19,8 +19,11 @@ import { ReportLostPage } from '@/pages/student/ReportLostPage'
 import { ReportFoundPage } from '@/pages/student/ReportFoundPage'
 import { ClaimsPage } from '@/pages/student/ClaimsPage'
 import { ProfilePage } from '@/pages/student/ProfilePage'
+import { PersonalInformationPage } from '@/pages/student/PersonalInformationPage'
 import { NotificationsPage } from '@/pages/student/NotificationsPage'
 import { HistoryPage } from '@/pages/student/HistoryPage'
+import { HelpSupportPage } from '@/pages/student/HelpSupportPage'
+import { PrivacySecurityPage } from '@/pages/student/PrivacySecurityPage'
 
 // Admin pages
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage'
@@ -57,6 +60,9 @@ export function App() {
           <Route path="/student/notifications" element={<NotificationsPage />} />
           <Route path="/student/history" element={<HistoryPage />} />
           <Route path="/student/profile" element={<ProfilePage />} />
+          <Route path="/student/personal" element={<PersonalInformationPage />} />
+          <Route path="/student/help" element={<HelpSupportPage />} />
+          <Route path="/student/privacy" element={<PrivacySecurityPage />} />
         </Route>
 
         {/* Admin routes */}

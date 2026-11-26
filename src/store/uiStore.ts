@@ -35,6 +35,9 @@ export interface Notification {
   timestamp: string
   read: boolean
   icon: string
+  type: 'found_item' | 'lost_report' | 'claim_submitted' | 'claim_approved' | 'claim_rejected' | 'key_issued' | 'other'
+  itemId?: string
+  claimId?: string
 }
 
 interface UiState {
@@ -88,6 +91,8 @@ const MOCK_NOTIFICATIONS: Notification[] = [
     timestamp: new Date(Date.now() - 3600000).toISOString(),
     read: false,
     icon: '📍',
+    type: 'found_item',
+    itemId: 'item-found-1', // Reference to a found item
   },
   {
     id: '2',
@@ -96,6 +101,8 @@ const MOCK_NOTIFICATIONS: Notification[] = [
     timestamp: new Date(Date.now() - 86400000).toISOString(),
     read: false,
     icon: '✅',
+    type: 'claim_approved',
+    claimId: 'claim-1', // Reference to the specific claim
   },
   {
     id: '3',
@@ -104,6 +111,7 @@ const MOCK_NOTIFICATIONS: Notification[] = [
     timestamp: new Date(Date.now() - 172800000).toISOString(),
     read: true,
     icon: '🔑',
+    type: 'key_issued',
   },
 ]
 

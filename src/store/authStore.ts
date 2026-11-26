@@ -28,6 +28,7 @@ interface AuthState {
   register: (payload: RegisterRequest) => Promise<void>
   logout: () => Promise<void>
   fetchMe: () => Promise<void>
+  updateUser: (updates: Partial<User>) => void
   clearError: () => void
 }
 
@@ -105,6 +106,13 @@ export const useAuthStore = create<AuthState>()(
           } catch (err: unknown) {
             const message = extractErrorMessage(err, 'Could not load profile')
             set({ isLoading: false, error: message, isAuthenticated: false })
+          }
+        },
+
+        updateUser: (updates) => {
+          const currentUser = get().user
+          if (currentUser) {
+            set({ user: { ...currentUser, ...updates } })
           }
         },
 

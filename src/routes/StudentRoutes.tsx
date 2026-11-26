@@ -16,9 +16,10 @@ import { ReportLostPage } from '@/pages/student/ReportLostPage'
 import { ReportFoundPage } from '@/pages/student/ReportFoundPage'
 import { ClaimsPage } from '@/pages/student/ClaimsPage'
 import { ProfilePage } from '@/pages/student/ProfilePage'
+import { PersonalInformationPage } from '@/pages/student/PersonalInformationPage'
 import { HistoryPage } from '@/pages/student/HistoryPage'
-import { HelpPage } from '@/pages/student/HelpPage'
-import { PrivacyPage } from '@/pages/student/PrivacyPage'
+import { HelpSupportPage } from '@/pages/student/HelpSupportPage'
+import { PrivacySecurityPage } from '@/pages/student/PrivacySecurityPage'
 import { NotificationsPage } from '@/pages/student/NotificationsPage'
 
 export function StudentRoutes() {
@@ -34,9 +35,10 @@ export function StudentRoutes() {
         <Route path="find" element={<FindItemPage />} />
         <Route path="claims" element={<ClaimsPage />} />
         <Route path="profile" element={<ProfilePage />} />
+        <Route path="personal" element={<PersonalInformationPage />} />
         <Route path="history" element={<HistoryPage />} />
-        <Route path="help" element={<HelpPage />} />
-        <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="help" element={<HelpSupportPage />} />
+        <Route path="privacy" element={<PrivacySecurityPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
       </Route>
     </Routes>

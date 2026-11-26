@@ -1,7 +1,7 @@
 /**
  * TopBar — header bar shown on all screen sizes.
  * Logo always visible (no sidebar to duplicate it).
- * Desktop gets slightly more padding and shows user's first name.
+ * Right side: Notification bell → Profile avatar (clickable)
  */
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore, useUiStore } from '@/store'
@@ -19,8 +19,6 @@ export function TopBar({ showBack, title, transparent }: TopBarProps) {
   const user = useAuthStore(s => s.user)
   const toggleNotificationsPanel = useUiStore(s => s.toggleNotificationsPanel)
   const unreadCount = useUiStore(s => s.getUnreadCount())
-  const isDarkMode = useUiStore(s => s.isDarkMode)
-  const toggleDarkMode = useUiStore(s => s.toggleDarkMode)
 
   return (
     <header
@@ -67,29 +65,8 @@ export function TopBar({ showBack, title, transparent }: TopBarProps) {
         )}
       </div>
 
-      {/* ── Right ── */}
+      {/* ── Right: Notification Bell → Profile Avatar ── */}
       <div className="flex items-center gap-2 lg:gap-3">
-        {/* Dark mode toggle */}
-        <button
-          onClick={toggleDarkMode}
-          className="w-9 h-9 flex items-center justify-center
-                     hover:bg-white/10 rounded-full transition-colors"
-          aria-label="Toggle dark mode"
-        >
-          {isDarkMode ? (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="5" stroke="white" strokeWidth="2"/>
-              <path d="M12 1v6M12 17v6M23 12h-6M6 12H0M20.5 3.5L16.5 7.5M7.5 16.5L3.5 20.5M20.5 20.5L16.5 16.5M7.5 7.5L3.5 3.5"
-                stroke="white" strokeWidth="2" strokeLinecap="round"/>
-            </svg>
-          ) : (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"
-                stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          )}
-        </button>
-
         {/* Notification bell */}
         <div className="relative">
           <button
@@ -112,18 +89,18 @@ export function TopBar({ showBack, title, transparent }: TopBarProps) {
           <NotificationsPanel />
         </div>
 
-        {/* Avatar + name on desktop */}
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-white/20 border-2
-                          border-white/40 flex items-center justify-center flex-shrink-0">
-            <span className="text-white text-xs font-bold">
-              {user ? getInitials(user.name) : 'U'}
-            </span>
-          </div>
-          <span className="hidden lg:block text-white text-sm font-medium">
-            {user?.name.split(' ')[0] ?? 'User'}
+        {/* Profile Avatar — clickable, navigates to profile */}
+        <button
+          onClick={() => navigate('/student/profile')}
+          className="w-8 h-8 lg:w-9 lg:h-9 rounded-full bg-white/20 border-2 border-white/40
+                     flex items-center justify-center flex-shrink-0 hover:bg-white/30
+                     transition-colors"
+          aria-label="Profile"
+        >
+          <span className="text-white text-xs font-bold">
+            {user ? getInitials(user.name) : 'U'}
           </span>
-        </div>
+        </button>
       </div>
     </header>
   )

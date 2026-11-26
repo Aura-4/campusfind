@@ -1,14 +1,53 @@
+import { useNavigate } from 'react-router-dom'
 import { AppLayout } from '@/components/shared/AppLayout'
 import { useUiStore } from '@/store'
 import { timeAgo } from '@/utils/formatters'
 
 export function NotificationsPage() {
+  const navigate = useNavigate()
   const isDarkMode = useUiStore(s => s.isDarkMode)
   const notifications = useUiStore(s => s.notifications)
   const markAsRead = useUiStore(s => s.markAsRead)
   const markAllAsRead = useUiStore(s => s.markAllAsRead)
 
   const unreadCount = notifications.filter(n => !n.read).length
+
+  const handleNotificationClick = (notif: (typeof notifications)[0]) => {
+    markAsRead(notif.id)
+    
+    // Navigate based on notification type
+    switch (notif.type) {
+      case 'found_item':
+        // Found item notification: navigate to item details so student can claim it
+        if (notif.itemId) {
+          navigate(`/student/items/${notif.itemId}`)
+        }
+        break
+      
+      case 'lost_report':
+        // Lost report notification: navigate to that specific lost item
+        if (notif.itemId) {
+          navigate(`/student/items/${notif.itemId}`)
+        }
+        break
+      
+      case 'claim_submitted':
+      case 'claim_approved':
+      case 'claim_rejected':
+        // Claim notifications: navigate to claims page
+        navigate('/student/claims')
+        break
+      
+      case 'key_issued':
+        // Key notification: navigate to profile where keys are displayed
+        navigate('/student/profile')
+        break
+      
+      default:
+        // No navigation for other types
+        break
+    }
+  }
 
   return (
     <AppLayout showBack title="Notifications">
@@ -52,7 +91,7 @@ export function NotificationsPage() {
               {notifications.map(notif => (
                 <div
                   key={notif.id}
-                  onClick={() => markAsRead(notif.id)}
+                  onClick={() => handleNotificationClick(notif)}
                   className={`${
                     isDarkMode
                       ? `bg-navy-800 border-white/10 ${!notif.read ? 'border-l-4 border-l-blue-500' : ''}`

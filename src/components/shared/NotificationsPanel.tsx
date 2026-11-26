@@ -1,7 +1,6 @@
 /**
- * NotificationsPanel — dropdown panel for notifications.
- * Positioned absolutely below the notification bell.
- * Shows list of recent notifications with timestamps.
+ * NotificationsPanel — dropdown panel for notifications with click navigation.
+ * Clicking a notification navigates to the relevant page (item, claim, etc.)
  */
 import { useNavigate } from 'react-router-dom'
 import { useUiStore } from '@/store'
@@ -19,8 +18,47 @@ export function NotificationsPanel() {
     navigate('/student/notifications')
   }
 
-  const handleNotificationClick = (id: string) => {
-    markAsRead(id)
+  const handleNotificationClick = (notif: (typeof notifications)[0]) => {
+    markAsRead(notif.id)
+    closePanel()
+    
+    // Navigate based on notification type
+    switch (notif.type) {
+      case 'found_item':
+        // Found item notification: navigate to item details so student can claim it
+        if (notif.itemId) {
+          navigate(`/student/items/${notif.itemId}`)
+        }
+        break
+      
+      case 'lost_report':
+        // Lost report notification: navigate to that specific lost item
+        if (notif.itemId) {
+          navigate(`/student/items/${notif.itemId}`)
+        }
+        break
+      
+      case 'claim_submitted':
+      case 'claim_approved':
+      case 'claim_rejected':
+        // Claim notifications: navigate to claims page or specific claim
+        if (notif.claimId) {
+          // Navigate to claims page (specific claim details would require expansion)
+          navigate('/student/claims')
+        } else {
+          navigate('/student/claims')
+        }
+        break
+      
+      case 'key_issued':
+        // Key notification: navigate to profile where keys are displayed
+        navigate('/student/profile')
+        break
+      
+      default:
+        // Fallback: open notifications page
+        navigate('/student/notifications')
+    }
   }
 
   if (!isOpen) return null
@@ -59,7 +97,7 @@ export function NotificationsPanel() {
             notifications.map((notif) => (
               <div
                 key={notif.id}
-                onClick={() => handleNotificationClick(notif.id)}
+                onClick={() => handleNotificationClick(notif)}
                 className={`px-4 py-3 border-b border-gray-100 dark:border-navy-700 last:border-0
                              flex gap-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-navy-700 transition-colors
                              ${notif.read ? 'opacity-70 dark:opacity-60' : 'bg-blue-50/40 dark:bg-blue-900/20'}`}
