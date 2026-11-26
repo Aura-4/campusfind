@@ -252,6 +252,49 @@ Withdraw a pending claim. Only the original claimant may withdraw.
 
 ---
 
+## 5B. AI Matches Endpoint — Description-Based Search (PROPOSED)
+
+### GET /api/ai/matches/search
+
+**Status:** PROPOSED — Awaiting backend developer approval and implementation.
+
+**Query params:**
+- `description` (required): Natural language description of the lost/found item
+- `limit` (optional): Maximum matches to return (default 10, max 20)
+
+**Expected Response 200:**
+```json
+{
+  "success": true,
+  "data": {
+    "matches": [
+      {
+        "item": { ...Item },
+        "score": 87,
+        "matchedFields": ["category", "description", "location"]
+      }
+    ],
+    "generatedAt": "2024-03-15T10:30:00Z"
+  }
+}
+```
+
+**Use case:**
+FindItemPage allows students to describe their lost item and search for possible matching found items.
+Backend AI engine analyzes the description and returns found items ranked by relevance.
+
+**Frontend readiness:**
+Complete. Frontend is wired to call this endpoint when available.
+Until backend implements it, frontend displays "AI Search Unavailable" message with alternatives.
+
+**Notes:**
+- Accepts natural language descriptions
+- Returns items ranked by relevance score (highest first)
+- Same response format as GET /api/ai/matches/:itemId
+- Complements existing item-ID-based matching
+
+---
+
 ## 6. Image Storage
 
 Backend controls the storage provider.

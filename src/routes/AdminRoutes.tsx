@@ -6,6 +6,7 @@
 import { Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './ProtectedRoute'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
+import { AdminKeysPage } from '@/pages/admin/AdminKeysPage'
 
 export function AdminRoutes() {
   return (
@@ -16,7 +17,7 @@ export function AdminRoutes() {
         <Route path="items/:id" element={<PlaceholderPage title="Item Detail (Admin)" />} />
         <Route path="claims" element={<PlaceholderPage title="Claims Management" />} />
         <Route path="users" element={<PlaceholderPage title="User Management" />} />
-        <Route path="keys" element={<PlaceholderPage title="Key Management" />} />
+        <Route path="keys" element={<AdminKeysPage />} />
       </Route>
     </Routes>
   )

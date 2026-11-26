@@ -1,84 +1,186 @@
-import { useState } from 'react'
-import { TopBar } from '@/components/shared/TopBar'
-import { BottomNav } from '@/components/shared/BottomNav'
+import { useEffect, useState } from 'react'
+import { AppLayout } from '@/components/shared/AppLayout'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { timeAgo } from '@/utils/formatters'
-import type { Claim, ClaimStatus } from '@/types'
-
-const MOCK_CLAIMS: Claim[] = [
-  {
-    id: 'c1', itemId: 'item-2', itemTitle: 'Student ID Card',
-    claimantId: 'u1', claimantName: 'Nida Fatima', claimantUsn: 'HKBK-CSE-24018',
-    status: 'Pending', description: 'This is my ID card. It has my photo and USN on it.',
-    submittedAt: new Date(Date.now() - 3600000).toISOString(),
-    updatedAt: new Date(Date.now() - 3600000).toISOString(),
-  },
-]
+import { useClaimStore, useUiStore } from '@/store'
+import type { Claim } from '@/types'
 
 export function AdminClaimsPage() {
-  const [claims, setClaims] = useState<Claim[]>(MOCK_CLAIMS)
-  const [selected, setSelected] = useState<Claim | null>(null)
+  const claims = useClaimStore(s => s.claims)
+  const isLoading = useClaimStore(s => s.isLoading)
+  const error = useClaimStore(s => s.error)
+  const fetchAllClaims = useClaimStore(s => s.fetchAllClaims)
+  const reviewClaim = useClaimStore(s => s.reviewClaim)
+  const hydrate = useClaimStore(s => s.hydrate)
+  const clearError = useClaimStore(s => s.clearError)
+  const isDarkMode = useUiStore(s => s.isDarkMode)
 
-  const review = (id: string, status: 'Approved' | 'Rejected') => {
-    setClaims(prev => prev.map(c => c.id === id ? { ...c, status: status as ClaimStatus } : c))
-    setSelected(null)
+  const [selected, setSelected] = useState<Claim | null>(null)
+  const [reviewSubmitting, setReviewSubmitting] = useState(false)
+  const [reviewError, setReviewError] = useState<string | null>(null)
+
+  useEffect(() => {
+    hydrate()
+    fetchAllClaims()
+  }, [hydrate, fetchAllClaims])
+
+  const handleReview = async (claimId: string, status: 'Approved' | 'Rejected') => {
+    setReviewSubmitting(true)
+    setReviewError(null)
+
+    try {
+      await reviewClaim(claimId, { status, adminNote: `${status} by admin` })
+      setSelected(null)
+    } catch (err) {
+      setReviewError(err instanceof Error ? err.message : 'Failed to review claim')
+      setReviewSubmitting(false)
+    }
   }
 
+  const pendingClaims = claims.filter(c => c.status === 'Pending')
+  const otherClaims = claims.filter(c => c.status !== 'Pending')
+
   return (
-    <div className="app-shell min-h-screen bg-surface flex flex-col">
-      <TopBar />
+    <AppLayout>
+      <div className={`${isDarkMode ? 'bg-navy-900' : 'bg-white'} px-4 sm:px-6 lg:px-8 pt-5 pb-8 lg:pt-8 lg:pb-10 border-b ${isDarkMode ? 'border-white/10' : 'border-gray-200'}`}>
+        <h2 className={`${isDarkMode ? 'text-white' : 'text-gray-900'} font-bold text-lg lg:text-2xl`}>Claims Review</h2>
+        <p className={`${isDarkMode ? 'text-white/60' : 'text-gray-600'} text-sm mt-0.5`}>
+          {pendingClaims.length} pending · {otherClaims.length} reviewed
+        </p>
+      </div>
 
-      <main className="flex-1 overflow-y-auto pb-28">
-        <div className="bg-navy-900 px-4 pt-4 pb-6">
-          <h2 className="text-white font-bold text-lg">Claims Review</h2>
-          <p className="text-white/60 text-sm mt-0.5">{claims.length} claim request{claims.length !== 1 ? 's' : ''}</p>
-        </div>
+      <div className={`${isDarkMode ? 'bg-navy-950' : 'bg-gray-50'} px-4 sm:px-6 lg:px-8 py-6`}>
+        {error && (
+          <div className="mb-4 p-3 bg-red-500/15 border border-red-500/30 text-red-600 text-sm rounded-lg flex items-center justify-between">
+            <span>{error}</span>
+            <button onClick={clearError} className="text-red-600 hover:opacity-80">×</button>
+          </div>
+        )}
 
-        <div className="px-4 mt-4 flex flex-col gap-3">
-          {claims.length === 0 ? (
-            <div className="text-center py-16 text-gray-400">
-              <p className="text-4xl mb-3">✅</p>
-              <p className="font-medium">No pending claims</p>
-            </div>
-          ) : claims.map(claim => (
-            <div key={claim.id} className="bg-white rounded-2xl shadow-card p-4 cursor-pointer active:opacity-80" onClick={() => setSelected(claim)}>
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <StatusBadge status={claim.status} type="claim" />
-                  </div>
-                  <p className="font-semibold text-gray-900 text-sm">{claim.itemTitle}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">By: {claim.claimantName} · {claim.claimantUsn}</p>
-                  <p className="text-xs text-gray-400 mt-0.5 line-clamp-2">{claim.description}</p>
-                  <p className="text-xs text-gray-400 mt-1">{timeAgo(claim.submittedAt)}</p>
+        {isLoading ? (
+          <div className="flex justify-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-2 border-white/20 dark:border-gray-300 border-t-white dark:border-t-white"></div>
+          </div>
+        ) : claims.length === 0 ? (
+          <div className="text-center py-20 text-gray-400">
+            <p className="text-5xl mb-4">✅</p>
+            <p className="font-medium text-gray-500 text-lg">No claims</p>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {/* Pending Claims Section */}
+            {pendingClaims.length > 0 && (
+              <div>
+                <h3 className={`text-sm font-semibold uppercase tracking-widest ${isDarkMode ? 'text-white/50' : 'text-gray-500'} mb-3`}>
+                  Pending Review ({pendingClaims.length})
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
+                  {pendingClaims.map(claim => (
+                    <div
+                      key={claim.id}
+                      className={`${isDarkMode ? 'bg-navy-800 border-white/10 hover:bg-navy-700' : 'bg-white border-gray-200 hover:shadow-md'} border rounded-2xl p-4 cursor-pointer transition-all`}
+                      onClick={() => setSelected(claim)}
+                    >
+                      <div className="flex items-start gap-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="mb-1">
+                            <StatusBadge status={claim.status} type="claim" />
+                          </div>
+                          <p className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'} text-sm truncate`}>
+                            {claim.itemTitle}
+                          </p>
+                          <p className={`text-xs ${isDarkMode ? 'text-white/60' : 'text-gray-500'} mt-0.5`}>
+                            By: {claim.claimantName} · {claim.claimantUsn}
+                          </p>
+                          <p className={`text-xs ${isDarkMode ? 'text-white/50' : 'text-gray-400'} mt-0.5 line-clamp-2`}>
+                            {claim.description}
+                          </p>
+                          <p className={`text-xs ${isDarkMode ? 'text-white/40' : 'text-gray-400'} mt-1`}>
+                            {timeAgo(claim.submittedAt)}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </main>
+            )}
 
+            {/* Reviewed Claims Section */}
+            {otherClaims.length > 0 && (
+              <div>
+                <h3 className={`text-sm font-semibold uppercase tracking-widest ${isDarkMode ? 'text-white/50' : 'text-gray-500'} mb-3`}>
+                  Reviewed ({otherClaims.length})
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
+                  {otherClaims.map(claim => (
+                    <div
+                      key={claim.id}
+                      className={`${isDarkMode ? 'bg-navy-800/50 border-white/5' : 'bg-gray-100 border-gray-200'} border rounded-2xl p-4 opacity-70`}
+                    >
+                      <div className="flex items-start gap-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="mb-1">
+                            <StatusBadge status={claim.status} type="claim" />
+                          </div>
+                          <p className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'} text-sm truncate`}>
+                            {claim.itemTitle}
+                          </p>
+                          <p className={`text-xs ${isDarkMode ? 'text-white/60' : 'text-gray-500'} mt-0.5`}>
+                            By: {claim.claimantName}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Review modal */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div className="absolute inset-0 bg-black/50" onClick={() => setSelected(null)} />
-          <div className="relative bg-white rounded-t-3xl w-full max-w-[430px] p-6 pb-10">
-            <h3 className="font-bold text-navy-900 text-base mb-1">Review Claim</h3>
-            <p className="text-sm text-gray-600 mb-1"><strong>{selected.itemTitle}</strong></p>
-            <p className="text-xs text-gray-500 mb-1">Claimant: {selected.claimantName} ({selected.claimantUsn})</p>
-            <p className="text-xs text-gray-500 mb-4 bg-gray-50 rounded-lg p-3">{selected.description}</p>
+          <div className={`relative ${isDarkMode ? 'bg-navy-800' : 'bg-white'} rounded-t-3xl sm:rounded-2xl w-full sm:max-w-sm p-6 pb-10 sm:pb-6`}>
+            <h3 className={`font-bold ${isDarkMode ? 'text-white' : 'text-navy-900'} text-base mb-1`}>Review Claim</h3>
+            <p className={`text-sm ${isDarkMode ? 'text-white/70' : 'text-gray-600'} mb-1`}>
+              <strong>{selected.itemTitle}</strong>
+            </p>
+            <p className={`text-xs ${isDarkMode ? 'text-white/60' : 'text-gray-500'} mb-1`}>
+              Claimant: {selected.claimantName} ({selected.claimantUsn})
+            </p>
+
+            {reviewError && (
+              <div className="mb-3 p-2 bg-red-500/15 border border-red-500/30 text-red-600 text-xs rounded">
+                {reviewError}
+              </div>
+            )}
+
+            <p className={`text-xs ${isDarkMode ? 'bg-navy-900 text-white/70' : 'bg-gray-50 text-gray-600'} rounded-lg p-3 mb-4`}>
+              {selected.description}
+            </p>
             <div className="flex gap-3">
-              <button onClick={() => review(selected.id, 'Rejected')} className="flex-1 py-3 rounded-full border-2 border-red-400 text-red-500 font-semibold text-sm active:opacity-70">
-                Reject
+              <button
+                onClick={() => handleReview(selected.id, 'Rejected')}
+                disabled={reviewSubmitting}
+                className={`flex-1 py-3 rounded-full border-2 ${isDarkMode ? 'border-red-600/50 text-red-400 hover:bg-red-600/10' : 'border-red-400 text-red-500 hover:bg-red-50'} font-semibold text-sm transition-colors disabled:opacity-50`}
+              >
+                {reviewSubmitting ? 'Reviewing…' : 'Reject'}
               </button>
-              <button onClick={() => review(selected.id, 'Approved')} className="flex-1 py-3 rounded-full bg-teal-600 text-white font-semibold text-sm active:opacity-70">
-                Approve
+              <button
+                onClick={() => handleReview(selected.id, 'Approved')}
+                disabled={reviewSubmitting}
+                className="flex-1 py-3 rounded-full bg-teal-600 text-white font-semibold text-sm hover:bg-teal-500 transition-colors disabled:opacity-50"
+              >
+                {reviewSubmitting ? 'Approving…' : 'Approve'}
               </button>
             </div>
           </div>
         </div>
       )}
-
-      <BottomNav />
-    </div>
+    </AppLayout>
   )
 }

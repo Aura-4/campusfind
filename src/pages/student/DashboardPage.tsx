@@ -1,8 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/store'
 import { AppLayout } from '@/components/shared/AppLayout'
-import { MOCK_ITEMS } from '@/dev/mockItems'
-import { ItemCard } from '@/components/shared/ItemCard'
 
 function getGreeting() {
   const h = new Date().getHours()
@@ -15,29 +13,28 @@ export function DashboardPage() {
   const navigate = useNavigate()
   const user = useAuthStore(s => s.user)
   const firstName = user?.name.split(' ')[0] ?? 'there'
-  const recentItems = MOCK_ITEMS.slice(0, 6)
 
   return (
     <AppLayout>
       {/* Page header */}
-      <div className="bg-navy-900 px-5 sm:px-6 lg:px-8 pt-5 pb-10 lg:pt-8 lg:pb-12">
+      <div className="bg-navy-900 dark:bg-navy-900 px-5 sm:px-6 lg:px-8 pt-5 pb-10 lg:pt-8 lg:pb-12">
         <h2 className="text-white text-xl lg:text-2xl font-bold">
           {getGreeting()}, {firstName} 👋
         </h2>
         <p className="text-white/60 text-sm mt-0.5">What would you like to do today?</p>
       </div>
 
-      <div className="px-4 sm:px-6 lg:px-8 -mt-5">
+      {/* Main content area - normal block flow, not flex */}
+      <div className="px-4 sm:px-6 lg:px-8 py-6 bg-surface dark:bg-navy-950">
 
         {/* ── Two action cards ── */}
-        <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 gap-3 lg:gap-4 max-w-2xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
 
           {/* LOST card */}
           <button
             onClick={() => navigate('/student/items?type=lost')}
             className="relative rounded-3xl overflow-hidden bg-gradient-to-b from-crimson-700 to-crimson-900
                        p-5 lg:p-6 flex flex-col items-start text-left
-                       min-h-[220px] lg:min-h-[260px]
                        hover:opacity-95 active:opacity-90 transition-opacity shadow-card-dark cursor-pointer"
           >
             <div className="flex items-center gap-1.5 mb-3">
@@ -74,7 +71,6 @@ export function DashboardPage() {
             onClick={() => navigate('/student/report/found')}
             className="relative rounded-3xl overflow-hidden bg-gradient-to-b from-navy-700 to-navy-950
                        p-5 lg:p-6 flex flex-col items-start text-left
-                       min-h-[220px] lg:min-h-[260px]
                        hover:opacity-95 active:opacity-90 transition-opacity shadow-card-dark cursor-pointer"
           >
             <div className="flex items-center gap-1.5 mb-3">
@@ -103,23 +99,6 @@ export function DashboardPage() {
               </div>
             </div>
           </button>
-        </div>
-
-        {/* ── Recent Reports ── */}
-        <div className="mt-8">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-gray-900 font-bold text-sm lg:text-base">Recent Reports</h3>
-            <button
-              onClick={() => navigate('/student/items')}
-              className="text-navy-700 text-xs lg:text-sm font-semibold hover:underline"
-            >
-              See all
-            </button>
-          </div>
-          {/* Responsive grid: 1 col mobile, 2 col tablet, 3 col desktop */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 lg:gap-4">
-            {recentItems.map(item => <ItemCard key={item.id} item={item} />)}
-          </div>
         </div>
       </div>
     </AppLayout>

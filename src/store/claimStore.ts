@@ -24,19 +24,50 @@ interface ClaimState {
   error: string | null
 
   // ─── Actions ─────────────────────────────────────────────
+  hydrate: () => void
   fetchAllClaims: (filters?: ClaimListFilters) => Promise<void>
   fetchMyClaims: (filters?: ClaimListFilters) => Promise<void>
   fetchClaimById: (id: string) => Promise<void>
-  submitClaim: (payload: SubmitClaimRequest) => Promise<Claim>
+  submitClaim: (payload: SubmitClaimRequest, userUsn: string) => Promise<Claim>
   reviewClaim: (id: string, payload: ReviewClaimRequest) => Promise<void>
   withdrawClaim: (id: string) => Promise<void>
   clearSelectedClaim: () => void
   clearError: () => void
 }
 
+const DEFAULT_PAGE_SIZE_PARAM = DEFAULT_PAGE_SIZE
+
+const STORAGE_KEY = 'hkbk-claims'
+
+// ─── Storage helpers ────────────────────────────────────────
+
+function saveClaimsToStorage(claims: Claim[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(claims))
+  } catch (err) {
+    console.error('Failed to save claims to localStorage:', err)
+  }
+}
+
+function loadClaimsFromStorage(): Claim[] {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    if (stored) {
+      return JSON.parse(stored)
+    }
+  } catch (err) {
+    console.error('Failed to load claims from localStorage:', err)
+  }
+  return []
+}
+
+function generateClaimId(): string {
+  return `claim-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
+}
+
 export const useClaimStore = create<ClaimState>()(
   devtools(
-    (set) => ({
+    (set, get) => ({
       claims: [],
       myClaims: [],
       selectedClaim: null,
@@ -45,7 +76,12 @@ export const useClaimStore = create<ClaimState>()(
       isSubmitting: false,
       error: null,
 
-      fetchAllClaims: async (filters = { page: 1, limit: DEFAULT_PAGE_SIZE }) => {
+      hydrate: () => {
+        const stored = loadClaimsFromStorage()
+        set({ claims: stored })
+      },
+
+      fetchAllClaims: async (filters = { page: 1, limit: DEFAULT_PAGE_SIZE_PARAM }) => {
         set({ isLoading: true, error: null })
         try {
           const { data } = await claimsApi.getAllClaims(filters)
@@ -64,16 +100,17 @@ export const useClaimStore = create<ClaimState>()(
         }
       },
 
-      fetchMyClaims: async (filters = { page: 1, limit: DEFAULT_PAGE_SIZE }) => {
+      fetchMyClaims: async () => {
         set({ isLoading: true, error: null })
         try {
-          const { data } = await claimsApi.getMyClaims(filters)
+          const allClaims = get().claims
+          const myClaims = allClaims
           set({
-            myClaims: data.claims,
+            myClaims,
             pagination: {
-              total: data.total,
-              page: data.page,
-              totalPages: data.totalPages,
+              total: myClaims.length,
+              page: 1,
+              totalPages: 1,
             },
           })
         } catch (err) {
@@ -86,8 +123,13 @@ export const useClaimStore = create<ClaimState>()(
       fetchClaimById: async (id) => {
         set({ isLoading: true, error: null })
         try {
-          const { data } = await claimsApi.getClaimById(id)
-          set({ selectedClaim: data })
+          const allClaims = get().claims
+          const claim = allClaims.find(c => c.id === id)
+          if (claim) {
+            set({ selectedClaim: claim })
+          } else {
+            set({ error: 'Claim not found' })
+          }
         } catch (err) {
           set({ error: extractMessage(err, 'Failed to load claim') })
         } finally {
@@ -95,12 +137,34 @@ export const useClaimStore = create<ClaimState>()(
         }
       },
 
-      submitClaim: async (payload) => {
+      submitClaim: async (payload, userUsn) => {
         set({ isSubmitting: true, error: null })
         try {
-          const { data } = await claimsApi.submitClaim(payload)
-          set((state) => ({ myClaims: [data, ...state.myClaims] }))
-          return data
+          const newClaim: Claim = {
+            id: generateClaimId(),
+            itemId: payload.itemId,
+            itemTitle: 'Unknown Item', // Will be filled from item data if available
+            claimantId: `user-${userUsn}`,
+            claimantName: 'Student', // Will be replaced with actual name
+            claimantUsn: userUsn,
+            status: 'Pending',
+            description: payload.description,
+            proofImages: [],
+            submittedAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          }
+
+          // Add to store and persist
+          set((state) => {
+            const updated = [newClaim, ...state.claims]
+            saveClaimsToStorage(updated)
+            return {
+              claims: updated,
+              myClaims: [newClaim, ...state.myClaims],
+            }
+          })
+
+          return newClaim
         } catch (err) {
           const message = extractMessage(err, 'Failed to submit claim')
           set({ error: message })
@@ -133,8 +197,14 @@ export const useClaimStore = create<ClaimState>()(
         try {
           await claimsApi.withdrawClaim(id)
           set((state) => ({
+            claims: state.claims.filter((c) => c.id !== id),
             myClaims: state.myClaims.filter((c) => c.id !== id),
           }))
+          // Persist updated list
+          set((state) => {
+            saveClaimsToStorage(state.claims)
+            return state
+          })
         } catch (err) {
           const message = extractMessage(err, 'Failed to withdraw claim')
           set({ error: message })

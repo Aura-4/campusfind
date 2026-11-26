@@ -1,21 +1,36 @@
 import { useParams, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { AppLayout } from '@/components/shared/AppLayout'
 import { StatusBadge } from '@/components/shared/StatusBadge'
-import { MOCK_ITEMS } from '@/dev/mockItems'
-import { useAuthStore } from '@/store'
+import { AiMatches } from '@/components/shared/AiMatches'
+import { useItemStore, useClaimStore, useAuthStore } from '@/store'
 import { formatDate, timeAgo } from '@/utils/formatters'
 
 export function ItemDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const user = useAuthStore(s => s.user)
-  const item = MOCK_ITEMS.find(i => i.id === id)
-  const [claimSubmitted, setClaimSubmitted] = useState(false)
+  
+  // Item store
+  const selectedItem = useItemStore(s => s.selectedItem)
+  const fetchItemById = useItemStore(s => s.fetchItemById)
+  
+  // Claim store
+  const submitClaim = useClaimStore(s => s.submitClaim)
+  
   const [showClaimModal, setShowClaimModal] = useState(false)
   const [claimDesc, setClaimDesc] = useState('')
+  const [claimSubmitting, setClaimSubmitting] = useState(false)
+  const [claimSubmitted, setClaimSubmitted] = useState(false)
+  const [claimError, setClaimError] = useState<string | null>(null)
 
-  if (!item) {
+  useEffect(() => {
+    if (id) {
+      fetchItemById(id)
+    }
+  }, [id, fetchItemById])
+
+  if (!selectedItem) {
     return (
       <AppLayout>
         <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 px-6">
@@ -27,13 +42,28 @@ export function ItemDetailPage() {
     )
   }
 
+  const item = selectedItem
   const isOwn = user?.id === item.reportedBy.id
   const canClaim = !isOwn && item.status === 'Available' && !claimSubmitted
 
-  const handleClaim = () => {
-    if (!claimDesc.trim()) return
-    setClaimSubmitted(true)
-    setShowClaimModal(false)
+  const handleClaimSubmit = async () => {
+    if (!claimDesc.trim() || !user) return
+
+    setClaimSubmitting(true)
+    setClaimError(null)
+
+    try {
+      await submitClaim({
+        itemId: item.id,
+        description: claimDesc,
+      }, user.usn)
+      setClaimSubmitted(true)
+      setShowClaimModal(false)
+      setClaimDesc('')
+    } catch (err) {
+      setClaimError(err instanceof Error ? err.message : 'Failed to submit claim')
+      setClaimSubmitting(false)
+    }
   }
 
   return (
@@ -111,6 +141,11 @@ export function ItemDetailPage() {
             </div>
           </div>
         </div>
+
+        {/* AI Matches section */}
+        <div className="mt-12 pt-8 border-t border-gray-200">
+          <AiMatches itemId={item.id} />
+        </div>
       </div>
 
       {/* Claim modal — same on all sizes */}
@@ -120,16 +155,24 @@ export function ItemDetailPage() {
           <div className="relative bg-white rounded-t-3xl lg:rounded-2xl w-full lg:max-w-lg p-6 pb-10 lg:pb-6 mx-0 lg:mx-4">
             <h3 className="text-navy-900 font-bold text-lg mb-1">Claim this Item</h3>
             <p className="text-gray-500 text-sm mb-4">Explain why this item belongs to you.</p>
+            
+            {claimError && (
+              <div className="mb-4 p-3 bg-red-500/15 border border-red-500/30 text-red-600 text-sm rounded-lg">
+                {claimError}
+              </div>
+            )}
+            
             <textarea
               className="form-textarea min-h-[100px] mb-4"
               placeholder="Describe how you can prove ownership…"
               value={claimDesc}
               onChange={e => setClaimDesc(e.target.value)}
+              disabled={claimSubmitting}
             />
             <div className="flex gap-3">
-              <button onClick={() => setShowClaimModal(false)} className="flex-1 btn-outline py-3">Cancel</button>
-              <button onClick={handleClaim} disabled={!claimDesc.trim()} className="flex-1 btn-primary py-3 disabled:opacity-50">
-                Submit Claim
+              <button onClick={() => setShowClaimModal(false)} disabled={claimSubmitting} className="flex-1 btn-outline py-3 disabled:opacity-50">Cancel</button>
+              <button onClick={handleClaimSubmit} disabled={!claimDesc.trim() || claimSubmitting} className="flex-1 btn-primary py-3 disabled:opacity-50">
+                {claimSubmitting ? 'Submitting…' : 'Submit Claim'}
               </button>
             </div>
           </div>

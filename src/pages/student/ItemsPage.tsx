@@ -1,29 +1,38 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AppLayout } from '@/components/shared/AppLayout'
 import { ItemCard } from '@/components/shared/ItemCard'
-import { MOCK_ITEMS } from '@/dev/mockItems'
+import { useItemStore } from '@/store'
 import { ITEM_CATEGORIES } from '@/utils/constants'
-import type { ItemType } from '@/types'
 
 export function ItemsPage() {
   const [search, setSearch] = useState('')
-  const [typeFilter, setTypeFilter] = useState<ItemType | 'all'>('all')
   const [categoryFilter, setCategoryFilter] = useState('')
 
-  const filtered = MOCK_ITEMS.filter(item => {
+  const items = useItemStore(s => s.items)
+  const isLoading = useItemStore(s => s.isLoading)
+  const hydrate = useItemStore(s => s.hydrate)
+
+  useEffect(() => {
+    // Ensure items are loaded from localStorage
+    hydrate()
+  }, [hydrate])
+
+  // Filter only found items
+  const foundItems = items.filter(item => item.type === 'found')
+
+  const filtered = foundItems.filter(item => {
     const q = search.toLowerCase()
     const matchSearch = !search ||
       item.title.toLowerCase().includes(q) ||
       item.description.toLowerCase().includes(q)
-    const matchType = typeFilter === 'all' || item.type === typeFilter
     const matchCat = !categoryFilter || item.category === categoryFilter
-    return matchSearch && matchType && matchCat
+    return matchSearch && matchCat
   })
 
   return (
     <AppLayout>
       {/* Header band */}
-      <div className="bg-navy-900 px-4 sm:px-6 lg:px-8 pt-5 pb-8 lg:pt-8 lg:pb-10">
+      <div className="bg-navy-900 dark:bg-navy-900 px-4 sm:px-6 lg:px-8 pt-5 pb-8 lg:pt-8 lg:pb-10">
         <h2 className="text-white font-bold text-lg lg:text-2xl mb-4">Browse Items</h2>
         {/* Search bar */}
         <div className="relative max-w-xl">
@@ -43,61 +52,51 @@ export function ItemsPage() {
         </div>
       </div>
 
-      <div className="px-4 sm:px-6 lg:px-8">
-        {/* Filters row */}
-        <div className="py-4 flex flex-wrap gap-2 items-center">
-          {(['all', 'lost', 'found'] as const).map(t => (
-            <button
-              key={t}
-              onClick={() => setTypeFilter(t)}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold capitalize transition-colors ${
-                typeFilter === t
-                  ? 'bg-navy-900 text-white'
-                  : 'bg-white text-gray-600 border border-gray-200 hover:border-gray-300'
-              }`}
-            >
-              {t === 'all' ? 'All Items' : t.charAt(0).toUpperCase() + t.slice(1)}
-            </button>
-          ))}
-
+      <div className="px-4 sm:px-6 lg:px-8 py-4 bg-surface dark:bg-navy-950">
+        {/* Filters row - only category filter for found items */}
+        <div className="flex flex-wrap gap-2 items-center">
           <div className="relative">
             <select
               className="pl-3 pr-7 py-1.5 rounded-full text-xs font-semibold
-                         bg-white text-gray-600 border border-gray-200 focus:outline-none appearance-none
-                         hover:border-gray-300 transition-colors"
+                         bg-white dark:bg-navy-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-navy-700 focus:outline-none appearance-none
+                         hover:border-gray-300 dark:hover:border-blue-500 transition-colors"
               value={categoryFilter}
               onChange={e => setCategoryFilter(e.target.value)}
             >
               <option value="">All Categories</option>
               {ITEM_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
-            <svg className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"
+            <svg className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-gray-600 dark:text-gray-400"
               width="10" height="10" viewBox="0 0 24 24" fill="none">
-              <path d="M6 9l6 6 6-6" stroke="#6b7280" strokeWidth="2.5" strokeLinecap="round"/>
+              <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
             </svg>
           </div>
 
-          <span className="ml-auto text-xs text-gray-400 hidden sm:block">
+          <span className="ml-auto text-xs text-gray-400 dark:text-gray-500 hidden sm:block">
             {filtered.length} item{filtered.length !== 1 ? 's' : ''} found
           </span>
         </div>
 
-        <p className="text-xs text-gray-400 mb-3 sm:hidden">
+        <p className="text-xs text-gray-400 dark:text-gray-500 mb-3 sm:hidden">
           {filtered.length} item{filtered.length !== 1 ? 's' : ''} found
         </p>
 
-        {filtered.length === 0 ? (
-          <div className="text-center py-20 text-gray-400">
-            <p className="text-5xl mb-4">📭</p>
-            <p className="font-medium text-gray-500 text-lg">No items match your search</p>
-            <p className="text-sm mt-2">Try a different keyword or filter</p>
-          </div>
-        ) : (
-          /* 1 col mobile → 2 col sm → 3 col lg → 4 col xl */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 lg:gap-4 pb-6">
-            {filtered.map(item => <ItemCard key={item.id} item={item} />)}
-          </div>
-        )}
+      {filtered.length === 0 ? (
+        <div className="text-center py-20 text-gray-400 dark:text-gray-600">
+          <p className="text-5xl mb-4">📭</p>
+          <p className="font-medium text-gray-500 dark:text-gray-400 text-lg">No items match your search</p>
+          <p className="text-sm mt-2">Try a different keyword or filter</p>
+        </div>
+      ) : isLoading ? (
+        <div className="flex justify-center py-12">
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-gray-200 dark:border-gray-700 border-t-gray-900 dark:border-t-white"></div>
+        </div>
+      ) : (
+        /* Grid: 1 col mobile → 2 col sm → 3 col lg → 4 col xl, properly centered */
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-5 pb-6">
+          {filtered.map(item => <ItemCard key={item.id} item={item} />)}
+        </div>
+      )}
       </div>
     </AppLayout>
   )

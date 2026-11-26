@@ -1,5 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
+// Components
+import { CameraModal } from '@/components/shared/CameraModal'
+
 // Auth
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
@@ -16,6 +19,8 @@ import { ReportLostPage } from '@/pages/student/ReportLostPage'
 import { ReportFoundPage } from '@/pages/student/ReportFoundPage'
 import { ClaimsPage } from '@/pages/student/ClaimsPage'
 import { ProfilePage } from '@/pages/student/ProfilePage'
+import { NotificationsPage } from '@/pages/student/NotificationsPage'
+import { HistoryPage } from '@/pages/student/HistoryPage'
 
 // Admin pages
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage'
@@ -29,6 +34,9 @@ import { ProtectedRoute } from '@/routes/ProtectedRoute'
 export function App() {
   return (
     <BrowserRouter>
+      {/* Global modals — always available */}
+      <CameraModal />
+
       <Routes>
         {/* Splash / root */}
         <Route path="/" element={<SplashScreen />} />
@@ -46,6 +54,8 @@ export function App() {
           <Route path="/student/report/lost" element={<ReportLostPage />} />
           <Route path="/student/report/found" element={<ReportFoundPage />} />
           <Route path="/student/claims" element={<ClaimsPage />} />
+          <Route path="/student/notifications" element={<NotificationsPage />} />
+          <Route path="/student/history" element={<HistoryPage />} />
           <Route path="/student/profile" element={<ProfilePage />} />
         </Route>
 

@@ -12,6 +12,7 @@ import type {
   UpdateItemStatusRequest,
 } from '@/types'
 import { DEFAULT_PAGE_SIZE } from '@/utils/constants'
+import { MOCK_ITEMS } from '@/dev/mockItems'
 
 interface ItemState {
   // ─── State ──────────────────────────────────────────────
@@ -32,12 +33,13 @@ interface ItemState {
   fetchItems: (filters?: ItemListFilters) => Promise<void>
   fetchMyItems: (filters?: ItemListFilters) => Promise<void>
   fetchItemById: (id: string) => Promise<void>
-  reportLost: (payload: ReportItemRequest) => Promise<Item>
-  reportFound: (payload: ReportItemRequest) => Promise<Item>
+  reportLost: (payload: ReportItemRequest, userUsn: string, userName: string) => Promise<Item>
+  reportFound: (payload: ReportItemRequest, userUsn: string, userName: string) => Promise<Item>
   updateItemStatus: (
     id: string,
     payload: UpdateItemStatusRequest
   ) => Promise<void>
+  hydrate: () => void
   setFilters: (filters: Partial<ItemListFilters>) => void
   resetFilters: () => void
   clearSelectedItem: () => void
@@ -47,6 +49,34 @@ interface ItemState {
 const DEFAULT_FILTERS: ItemListFilters = {
   page: 1,
   limit: DEFAULT_PAGE_SIZE,
+}
+
+const STORAGE_KEY = 'hkbk-items'
+
+// ─── Storage helpers ────────────────────────────────────────
+
+function saveItemsToStorage(items: Item[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+  } catch (err) {
+    console.error('Failed to save items to localStorage:', err)
+  }
+}
+
+function loadItemsFromStorage(): Item[] {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    if (stored) {
+      return JSON.parse(stored)
+    }
+  } catch (err) {
+    console.error('Failed to load items from localStorage:', err)
+  }
+  return []
+}
+
+function generateId(): string {
+  return `item-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
 }
 
 export const useItemStore = create<ItemState>()(
@@ -61,6 +91,18 @@ export const useItemStore = create<ItemState>()(
       isLoading: false,
       isSubmitting: false,
       error: null,
+
+      // ─── Hydrate from localStorage on startup ───────────
+      hydrate: () => {
+        const stored = loadItemsFromStorage()
+        if (stored.length > 0) {
+          set({ items: stored })
+        } else {
+          // First time: use mock data and save to storage
+          set({ items: MOCK_ITEMS })
+          saveItemsToStorage(MOCK_ITEMS)
+        }
+      },
 
       // ─── Fetch all items ─────────────────────────────────
       fetchItems: async (overrides = {}) => {
@@ -80,17 +122,18 @@ export const useItemStore = create<ItemState>()(
       },
 
       // ─── Fetch current user's items ───────────────────────
-      fetchMyItems: async (overrides = {}) => {
-        const filters = { ...DEFAULT_FILTERS, ...overrides }
+      fetchMyItems: async () => {
         set({ isLoading: true, error: null })
         try {
-          const { data } = await itemsApi.getMyItems(filters)
+          // Load from in-memory items (populated by hydrate or new submissions)
+          const allItems = get().items
+          const myItems = allItems
           set({
-            myItems: data.items,
+            myItems,
             pagination: {
-              total: data.total,
-              page: data.page,
-              totalPages: data.totalPages,
+              total: myItems.length,
+              page: 1,
+              totalPages: 1,
             },
           })
         } catch (err) {
@@ -104,8 +147,13 @@ export const useItemStore = create<ItemState>()(
       fetchItemById: async (id) => {
         set({ isLoading: true, error: null })
         try {
-          const { data } = await itemsApi.getItemById(id)
-          set({ selectedItem: data })
+          const allItems = get().items
+          const item = allItems.find(i => i.id === id)
+          if (item) {
+            set({ selectedItem: item })
+          } else {
+            set({ error: 'Item not found' })
+          }
         } catch (err) {
           set({ error: extractMessage(err, 'Failed to load item') })
         } finally {
@@ -114,12 +162,38 @@ export const useItemStore = create<ItemState>()(
       },
 
       // ─── Report lost ──────────────────────────────────────
-      reportLost: async (payload) => {
+      reportLost: async (payload, userUsn, userName) => {
         set({ isSubmitting: true, error: null })
         try {
-          const { data } = await itemsApi.reportLost(payload)
-          set((state) => ({ myItems: [data, ...state.myItems] }))
-          return data
+          const newItem: Item = {
+            id: generateId(),
+            type: 'lost',
+            title: payload.title,
+            description: payload.description,
+            category: payload.category,
+            status: 'Available',
+            location: payload.location,
+            locationDetail: payload.locationDetail,
+            date: payload.date,
+            images: [],
+            reportedBy: {
+              id: `user-${userUsn}`,
+              name: userName,
+              usn: userUsn,
+            },
+            tags: payload.tags,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          }
+
+          // Add to store and persist
+          set((state) => {
+            const updated = [newItem, ...state.items]
+            saveItemsToStorage(updated)
+            return { items: updated }
+          })
+
+          return newItem
         } catch (err) {
           const message = extractMessage(err, 'Failed to report item')
           set({ error: message })
@@ -130,12 +204,38 @@ export const useItemStore = create<ItemState>()(
       },
 
       // ─── Report found ─────────────────────────────────────
-      reportFound: async (payload) => {
+      reportFound: async (payload, userUsn, userName) => {
         set({ isSubmitting: true, error: null })
         try {
-          const { data } = await itemsApi.reportFound(payload)
-          set((state) => ({ myItems: [data, ...state.myItems] }))
-          return data
+          const newItem: Item = {
+            id: generateId(),
+            type: 'found',
+            title: payload.title,
+            description: payload.description,
+            category: payload.category,
+            status: 'Available',
+            location: payload.location,
+            locationDetail: payload.locationDetail,
+            date: payload.date,
+            images: [],
+            reportedBy: {
+              id: `user-${userUsn}`,
+              name: userName,
+              usn: userUsn,
+            },
+            tags: payload.tags,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          }
+
+          // Add to store and persist
+          set((state) => {
+            const updated = [newItem, ...state.items]
+            saveItemsToStorage(updated)
+            return { items: updated }
+          })
+
+          return newItem
         } catch (err) {
           const message = extractMessage(err, 'Failed to report item')
           set({ error: message })

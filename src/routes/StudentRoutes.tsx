@@ -6,21 +6,38 @@
 import { Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './ProtectedRoute'
 
-// Placeholder imports — replace with real pages after Figma delivery
-import { PlaceholderPage } from '@/pages/PlaceholderPage'
+// Student pages
+import { DashboardPage } from '@/pages/student/DashboardPage'
+import { ItemsPage } from '@/pages/student/ItemsPage'
+import { LostItemsPage } from '@/pages/student/LostItemsPage'
+import { ItemDetailPage } from '@/pages/student/ItemDetailPage'
+import { FindItemPage } from '@/pages/student/FindItemPage'
+import { ReportLostPage } from '@/pages/student/ReportLostPage'
+import { ReportFoundPage } from '@/pages/student/ReportFoundPage'
+import { ClaimsPage } from '@/pages/student/ClaimsPage'
+import { ProfilePage } from '@/pages/student/ProfilePage'
+import { HistoryPage } from '@/pages/student/HistoryPage'
+import { HelpPage } from '@/pages/student/HelpPage'
+import { PrivacyPage } from '@/pages/student/PrivacyPage'
+import { NotificationsPage } from '@/pages/student/NotificationsPage'
 
 export function StudentRoutes() {
   return (
     <Routes>
       <Route element={<ProtectedRoute allowedRoles={['student']} />}>
-        <Route path="dashboard" element={<PlaceholderPage title="Student Dashboard" />} />
-        <Route path="report/lost" element={<PlaceholderPage title="Report Lost Item" />} />
-        <Route path="report/found" element={<PlaceholderPage title="Report Found Item" />} />
-        <Route path="items" element={<PlaceholderPage title="Browse Items" />} />
-        <Route path="items/:id" element={<PlaceholderPage title="Item Detail" />} />
-        <Route path="my-items" element={<PlaceholderPage title="My Reports" />} />
-        <Route path="claims" element={<PlaceholderPage title="My Claims" />} />
-        <Route path="profile" element={<PlaceholderPage title="Profile & Keys" />} />
+        <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="report/lost" element={<ReportLostPage />} />
+        <Route path="report/found" element={<ReportFoundPage />} />
+        <Route path="items/found" element={<ItemsPage />} />
+        <Route path="items/:id" element={<ItemDetailPage />} />
+        <Route path="items" element={<LostItemsPage />} />
+        <Route path="find" element={<FindItemPage />} />
+        <Route path="claims" element={<ClaimsPage />} />
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="history" element={<HistoryPage />} />
+        <Route path="help" element={<HelpPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
       </Route>
     </Routes>
   )

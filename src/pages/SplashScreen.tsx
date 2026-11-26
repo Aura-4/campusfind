@@ -57,8 +57,8 @@ export function SplashScreen() {
           </div>
 
           <div className="text-center">
-            <h1 className="text-white text-4xl font-bold tracking-tight">Lost &amp; Found</h1>
-            <p className="text-white/60 text-sm mt-2">Lost something? We'll help you find it.</p>
+            <h1 className="text-white text-4xl font-bold tracking-tight">CampusFind</h1>
+            <p className="text-white/60 text-sm mt-2">HKBK College Lost & Found Portal</p>
           </div>
 
           {/* Progress dots */}
@@ -70,8 +70,8 @@ export function SplashScreen() {
 
         {/* Bottom: Footer */}
         <div className="flex flex-col items-center gap-1">
-          <p className="text-white/40 text-xs">Lost &amp; Found Portal · 2026</p>
-          <p className="text-white/30 text-[10px]">Student Services · HKBK College of Engineering</p>
+          <p className="text-white/40 text-xs">CampusFind · HKBK College · 2026</p>
+          <p className="text-white/30 text-[10px]">Student Services · Lost & Found Portal</p>
         </div>
       </div>
     </div>
