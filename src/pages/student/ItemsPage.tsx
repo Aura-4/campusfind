@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { AppLayout } from '@/components/shared/AppLayout'
 import { ItemCard } from '@/components/shared/ItemCard'
-import { useItemStore } from '@/store'
+import { useItemStore, useAuthStore } from '@/store'
 import { ITEM_CATEGORIES } from '@/utils/constants'
 
 export function ItemsPage() {
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
 
+  const user = useAuthStore(s => s.user)
   const items = useItemStore(s => s.items)
   const isLoading = useItemStore(s => s.isLoading)
   const hydrate = useItemStore(s => s.hydrate)
@@ -17,8 +18,27 @@ export function ItemsPage() {
     hydrate()
   }, [hydrate])
 
-  // Filter only found items
-  const foundItems = items.filter(item => item.type === 'found')
+  // Filter only found items and apply visibility rules
+  const foundItems = items.filter(item => {
+    // Always include found items
+    if (item.type !== 'found') return false
+    
+    // If the item is available, show it to everyone
+    if (item.status === 'Available') return true
+    
+    // If item has been claimed (claimedBy is set), only show to:
+    // 1. The person who reported it
+    // 2. The person who claimed it
+    if (item.claimedBy) {
+      if (!user) return false
+      const iReportedIt = item.reportedBy.id === user.id
+      const iClaimedIt = item.claimedBy.id === user.id
+      return iReportedIt || iClaimedIt
+    }
+    
+    // Other statuses (Under Verification, Approved, Returned) - hide from general browsing
+    return false
+  })
 
   const filtered = foundItems.filter(item => {
     const q = search.toLowerCase()

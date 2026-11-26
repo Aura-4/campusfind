@@ -44,7 +44,11 @@ export function ItemDetailPage() {
 
   const item = selectedItem
   const isOwn = user?.id === item.reportedBy.id
-  const canClaim = !isOwn && item.status === 'Available' && !claimSubmitted
+  const hasUserClaim = useClaimStore(s => s.myClaims).some(c => c.itemId === item.id)
+  const canClaim = !isOwn && item.status === 'Available' && !hasUserClaim && !claimSubmitted
+
+  // If item is Approved and user is the claimant, show collection instruction
+  const showCollectionInstruction = item.claimedBy && user?.id === item.claimedBy.id && item.status === 'Approved'
 
   const handleClaimSubmit = async () => {
     if (!claimDesc.trim() || !user) return
@@ -95,6 +99,19 @@ export function ItemDetailPage() {
                   Claim this Item
                 </button>
               )}
+              {showCollectionInstruction && (
+                <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-4 text-sm text-emerald-800">
+                  <p className="font-semibold mb-1">✓ Your claim has been approved!</p>
+                  <p className="text-xs text-emerald-700">
+                    Please contact the CampusFind Admin or HOD to arrange collection of this item.
+                  </p>
+                </div>
+              )}
+              {hasUserClaim && !showCollectionInstruction && (
+                <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-sm text-blue-800 text-center font-semibold">
+                  Your claim is pending review
+                </div>
+              )}
               {isOwn && (
                 <div className="bg-navy-900/5 rounded-xl px-4 py-3 text-sm text-gray-500 text-center">
                   You reported this item
@@ -105,7 +122,7 @@ export function ItemDetailPage() {
                   ✓ Claim submitted — pending review
                 </div>
               )}
-              {!canClaim && !isOwn && !claimSubmitted && item.status !== 'Available' && (
+              {!canClaim && !isOwn && !claimSubmitted && !hasUserClaim && item.status !== 'Available' && (
                 <div className="bg-gray-100 rounded-xl px-4 py-3 text-sm text-gray-500 text-center">
                   This item is {item.status.toLowerCase()} and cannot be claimed
                 </div>
