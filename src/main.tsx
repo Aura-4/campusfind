@@ -12,6 +12,16 @@ if (savedTheme === 'light') {
   document.documentElement.classList.add('dark')
 }
 
+// Clear any persisted auth session on fresh app load
+// This ensures users always see the login flow on a new app session
+// Users can remain logged in during the same session (for page refresh)
+// but will start fresh when closing and reopening the browser
+const isNewSession = !sessionStorage.getItem('_session_initialized')
+if (isNewSession) {
+  localStorage.removeItem('hkbk-laf-auth')
+  sessionStorage.setItem('_session_initialized', 'true')
+}
+
 // Hydrate item and claim stores from localStorage on app start
 useItemStore.getState().hydrate()
 useClaimStore.getState().hydrate()
