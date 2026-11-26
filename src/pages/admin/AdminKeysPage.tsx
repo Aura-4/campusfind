@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { TopBar } from '@/components/shared/TopBar'
-import { BottomNav } from '@/components/shared/BottomNav'
+import { AppLayout } from '@/components/shared/AppLayout'
 import { KEY_STATUS_META, KEY_CATEGORIES } from '@/utils/constants'
 import { formatDate } from '@/utils/formatters'
 import type { KeyRecord } from '@/types'
@@ -55,62 +54,60 @@ export function AdminKeysPage() {
   }
 
   return (
-    <div className="app-shell min-h-screen bg-surface flex flex-col">
-      <TopBar />
-
-      <main className="flex-1 overflow-y-auto pb-28">
-        <div className="bg-navy-900 px-4 pt-4 pb-6 flex items-center justify-between">
+    <AppLayout>
+      <div className="bg-navy-900 px-4 sm:px-6 lg:px-8 pt-5 pb-8 lg:pt-8 lg:pb-10">
+        <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-white font-bold text-lg">Key Tracking</h2>
-            <p className="text-white/60 text-sm mt-0.5">{keys.length} keys tracked</p>
+            <h2 className="text-white font-bold text-lg lg:text-2xl">Key Tracking</h2>
+            <p className="text-white/60 text-xs lg:text-sm mt-0.5">{keys.length} keys tracked</p>
           </div>
-          <button onClick={() => setShowAdd(true)} className="bg-white/15 border border-white/20 rounded-full px-4 py-2 text-white text-xs font-semibold">
+          <button onClick={() => setShowAdd(true)} className="bg-white/15 border border-white/20 rounded-full px-3 sm:px-4 py-2 text-white text-xs font-semibold">
             + Add Key
           </button>
         </div>
+      </div>
 
-        <div className="px-4 mt-4 flex flex-col gap-3">
-          {keys.map(key => {
-            const meta = KEY_STATUS_META[key.status]
-            return (
-              <div key={key.id} className="bg-white rounded-2xl shadow-card p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-mono text-gray-400">{key.keyIdentifier}</span>
-                      <span className={`badge ${meta.bgClass} ${meta.colorClass}`}>{meta.label}</span>
-                    </div>
-                    <p className="font-semibold text-gray-900 text-sm">{key.label}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">{key.category}</p>
-                    {key.issuedTo && (
-                      <p className="text-xs text-gray-500 mt-1">
-                        Issued to: <strong>{key.issuedTo.name}</strong> ({key.issuedTo.usn})
-                      </p>
-                    )}
-                    {key.issuedAt && (
-                      <p className="text-xs text-gray-400 mt-0.5">Since {formatDate(key.issuedAt)}</p>
-                    )}
+      <div className="px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-3">
+        {keys.map(key => {
+          const meta = KEY_STATUS_META[key.status]
+          return (
+            <div key={key.id} className="bg-white rounded-2xl shadow-card p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs font-mono text-gray-400">{key.keyIdentifier}</span>
+                    <span className={`badge ${meta.bgClass} ${meta.colorClass}`}>{meta.label}</span>
                   </div>
-                  {key.status === 'Active' && (
-                    <button
-                      onClick={() => handleRevoke(key.id)}
-                      className="flex-shrink-0 px-3 py-1.5 rounded-full border border-red-300 text-red-500 text-xs font-semibold"
-                    >
-                      Revoke
-                    </button>
+                  <p className="font-semibold text-gray-900 text-sm">{key.label}</p>
+                  <p className="text-xs text-gray-400 mt-0.5">{key.category}</p>
+                  {key.issuedTo && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      Issued to: <strong>{key.issuedTo.name}</strong> ({key.issuedTo.usn})
+                    </p>
+                  )}
+                  {key.issuedAt && (
+                    <p className="text-xs text-gray-400 mt-0.5">Since {formatDate(key.issuedAt)}</p>
                   )}
                 </div>
+                {key.status === 'Active' && (
+                  <button
+                    onClick={() => handleRevoke(key.id)}
+                    className="flex-shrink-0 px-3 py-1.5 rounded-full border border-red-300 text-red-500 text-xs font-semibold"
+                  >
+                    Revoke
+                  </button>
+                )}
               </div>
-            )
-          })}
-        </div>
-      </main>
+            </div>
+          )
+        })}
+      </div>
 
-      {/* Add key sheet */}
+      {/* Add key modal — bottom sheet on mobile, centered on sm+ */}
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowAdd(false)} />
-          <div className="relative bg-white rounded-t-3xl w-full max-w-[430px] p-6 pb-10">
+          <div className="relative bg-white rounded-t-3xl sm:rounded-3xl w-full sm:max-w-md max-w-[430px] p-6 pb-10">
             <h3 className="font-bold text-navy-900 text-base mb-4">Add Key Record</h3>
             <form onSubmit={handleAdd} className="flex flex-col gap-3">
               <input className="form-input" placeholder="Key Identifier (e.g. LAB-301-A)" value={form.keyIdentifier} onChange={e => setF('keyIdentifier', e.target.value)} required />
@@ -130,8 +127,6 @@ export function AdminKeysPage() {
           </div>
         </div>
       )}
-
-      <BottomNav />
-    </div>
+    </AppLayout>
   )
 }

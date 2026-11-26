@@ -1,12 +1,12 @@
 import { AppLayout } from '@/components/shared/AppLayout'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { timeAgo } from '@/utils/formatters'
-import type { ClaimStatus } from '@/types'
+import type { ClaimStatus, ItemType } from '@/types'
 
-const MOCK_CLAIMS = [
+const MOCK_CLAIMS: Array<{ id: string; itemTitle: string; type: ItemType; status: ClaimStatus; submittedAt: string }> = [
   {
-    id: 'c1', itemTitle: 'Student ID Card', itemType: 'found' as const,
-    status: 'Pending' as ClaimStatus,
+    id: 'c1', itemTitle: 'Student ID Card', type: 'found',
+    status: 'Pending',
     submittedAt: new Date(Date.now() - 3600000).toISOString(),
   },
 ]
@@ -33,8 +33,8 @@ export function ClaimsPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1">
                     <span className={`text-[10px] font-bold uppercase tracking-widest ${
-                      claim.itemType === 'lost' ? 'text-crimson-700' : 'text-navy-700'
-                    }`}>{claim.itemType}</span>
+                      claim.type === 'lost' ? 'text-crimson-700' : 'text-navy-700'
+                    }`}>{claim.type}</span>
                     <h3 className="font-semibold text-gray-900 text-sm lg:text-base mt-0.5">{claim.itemTitle}</h3>
                     <p className="text-xs text-gray-400 mt-1">Submitted {timeAgo(claim.submittedAt)}</p>
                   </div>
