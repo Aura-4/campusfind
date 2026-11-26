@@ -45,67 +45,69 @@ export function RegisterPage() {
         <p className="text-white/50 text-xs mt-1">HKBK College of Engineering</p>
       </div>
 
-      <div className="flex-1 bg-surface rounded-t-3xl px-6 pt-8 pb-28 -mt-4 overflow-y-auto">
-        <h2 className="text-navy-900 text-lg font-bold mb-1">Student Registration</h2>
-        <p className="text-gray-500 text-sm mb-6">Fill in your details to get started</p>
+      <div className="flex-1 flex justify-center items-center px-4 sm:px-6 py-8 sm:py-12 overflow-y-auto">
+        <div className="w-full max-w-sm bg-surface rounded-3xl px-6 sm:px-8 py-8">
+          <h2 className="text-navy-900 text-lg font-bold mb-1">Student Registration</h2>
+          <p className="text-gray-700 text-sm mb-6">Fill in your details to get started</p>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div>
-            <label className="form-label">Full Name *</label>
-            <input className="form-input" placeholder="Your full name" value={form.name} onChange={e => set('name', e.target.value)} />
-          </div>
-          <div>
-            <label className="form-label">College USN *</label>
-            <input className="form-input" placeholder="e.g. HKBK-CSE-24018" value={form.usn} onChange={e => set('usn', e.target.value)} autoCapitalize="characters" />
-          </div>
-          <div>
-            <label className="form-label">College Email</label>
-            <input className="form-input" type="email" placeholder="you@hkbk.edu.in" value={form.email} onChange={e => set('email', e.target.value)} />
-          </div>
-          <div>
-            <label className="form-label">Department *</label>
-            <div className="relative">
-              <select className="form-select" value={form.department} onChange={e => set('department', e.target.value)}>
-                <option value="">Select department</option>
-                {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
-              </select>
-              <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div>
+              <label className="form-label">Full Name *</label>
+              <input className="form-input" placeholder="Your full name" value={form.name} onChange={e => set('name', e.target.value)} />
+            </div>
+            <div>
+              <label className="form-label">College USN *</label>
+              <input className="form-input" placeholder="e.g. HKBK-CSE-24018" value={form.usn} onChange={e => set('usn', e.target.value)} autoCapitalize="characters" />
+            </div>
+            <div>
+              <label className="form-label">College Email</label>
+              <input className="form-input" type="email" placeholder="you@hkbk.edu.in" value={form.email} onChange={e => set('email', e.target.value)} />
+            </div>
+            <div>
+              <label className="form-label">Department *</label>
+              <div className="relative">
+                <select className="form-select" value={form.department} onChange={e => set('department', e.target.value)}>
+                  <option value="">Select department</option>
+                  {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
+                </select>
+                <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
+                </div>
               </div>
             </div>
-          </div>
-          <div>
-            <label className="form-label">Year / Semester *</label>
-            <div className="relative">
-              <select className="form-select" value={form.yearGroup} onChange={e => set('yearGroup', e.target.value)}>
-                <option value="">Select year</option>
-                {YEAR_GROUPS.map(y => <option key={y} value={y}>{y}</option>)}
-              </select>
-              <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
+            <div>
+              <label className="form-label">Year / Semester *</label>
+              <div className="relative">
+                <select className="form-select" value={form.yearGroup} onChange={e => set('yearGroup', e.target.value)}>
+                  <option value="">Select year</option>
+                  {YEAR_GROUPS.map(y => <option key={y} value={y}>{y}</option>)}
+                </select>
+                <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
+                </div>
               </div>
             </div>
-          </div>
-          <div>
-            <label className="form-label">Phone Number</label>
-            <input className="form-input" type="tel" placeholder="10-digit mobile number" value={form.phone} onChange={e => set('phone', e.target.value)} />
-          </div>
-          <div>
-            <label className="form-label">Password *</label>
-            <input className="form-input" type="password" placeholder="Create a password" value={form.password} onChange={e => set('password', e.target.value)} />
-          </div>
+            <div>
+              <label className="form-label">Phone Number</label>
+              <input className="form-input" type="tel" placeholder="10-digit mobile number" value={form.phone} onChange={e => set('phone', e.target.value)} />
+            </div>
+            <div>
+              <label className="form-label">Password *</label>
+              <input className="form-input" type="password" placeholder="Create a password" value={form.password} onChange={e => set('password', e.target.value)} />
+            </div>
 
-          {error && <p className="text-red-500 text-xs bg-red-50 rounded-lg px-3 py-2">{error}</p>}
+            {error && <p className="text-red-600 text-xs bg-red-50 rounded-lg px-3 py-2 font-medium">{error}</p>}
 
-          <button type="submit" disabled={isLoading} className="btn-primary mt-2 disabled:opacity-60">
-            {isLoading ? 'Creating account…' : 'Create Account'}
-          </button>
-        </form>
+            <button type="submit" disabled={isLoading} className="btn-primary mt-2 disabled:opacity-60">
+              {isLoading ? 'Creating account…' : 'Create Account'}
+            </button>
+          </form>
 
-        <p className="text-center text-sm text-gray-500 mt-6">
-          Already have an account?{' '}
-          <Link to="/login" className="text-navy-700 font-semibold">Sign In</Link>
-        </p>
+          <p className="text-center text-sm text-gray-700 mt-6">
+            Already have an account?{' '}
+            <Link to="/login" className="text-navy-700 font-semibold hover:text-navy-900">Sign In</Link>
+          </p>
+        </div>
       </div>
     </div>
   )

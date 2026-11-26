@@ -51,31 +51,25 @@
     @apply w-full rounded-xl border border-gray-200 bg-white px-4 py-3
            text-sm text-gray-900 placeholder-gray-400
            focus:outline-none focus:ring-2 focus:ring-navy-700 focus:border-transparent
-           transition
-           dark:bg-navy-800 dark:border-navy-700 dark:text-white dark:placeholder-gray-500
-           dark:focus:ring-blue-400;
+           transition;
   }
 
   .form-textarea {
     @apply w-full rounded-xl border border-gray-200 bg-white px-4 py-3
            text-sm text-gray-900 placeholder-gray-400 resize-none
            focus:outline-none focus:ring-2 focus:ring-navy-700 focus:border-transparent
-           transition
-           dark:bg-navy-800 dark:border-navy-700 dark:text-white dark:placeholder-gray-500
-           dark:focus:ring-blue-400;
+           transition;
   }
 
   .form-select {
     @apply w-full rounded-xl border border-gray-200 bg-white px-4 py-3
            text-sm text-gray-900
            focus:outline-none focus:ring-2 focus:ring-navy-700 focus:border-transparent
-           transition appearance-none
-           dark:bg-navy-800 dark:border-navy-700 dark:text-white
-           dark:focus:ring-blue-400;
+           transition appearance-none;
   }
 
   .form-label {
-    @apply block text-sm font-semibold text-gray-800 mb-1.5 dark:text-gray-200;
+    @apply block text-sm font-semibold text-gray-800 mb-1.5;
   }
 
   /* ── Card base ── */

@@ -39,6 +39,7 @@ interface ItemState {
     id: string,
     payload: UpdateItemStatusRequest
   ) => Promise<void>
+  reloadItemsFromStorage: () => void
   hydrate: () => void
   setFilters: (filters: Partial<ItemListFilters>) => void
   resetFilters: () => void
@@ -273,6 +274,11 @@ export const useItemStore = create<ItemState>()(
         })),
 
       resetFilters: () => set({ filters: DEFAULT_FILTERS }),
+
+      reloadItemsFromStorage: () => {
+        const stored = loadItemsFromStorage()
+        set({ items: stored })
+      },
 
       clearSelectedItem: () => set({ selectedItem: null }),
 

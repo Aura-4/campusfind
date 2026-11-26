@@ -35,11 +35,9 @@ interface ClaimState {
   clearError: () => void
 }
 
-const DEFAULT_PAGE_SIZE_PARAM = DEFAULT_PAGE_SIZE
-
+const ITEM_STORAGE_KEY = 'hkbk-items'
 const STORAGE_KEY = 'hkbk-claims'
-
-// ─── Storage helpers ────────────────────────────────────────
+const DEFAULT_PAGE_SIZE_PARAM = DEFAULT_PAGE_SIZE
 
 function saveClaimsToStorage(claims: Claim[]): void {
   try {
@@ -63,6 +61,38 @@ function loadClaimsFromStorage(): Claim[] {
 
 function generateClaimId(): string {
   return `claim-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
+}
+
+// Helper: Update item when claim is submitted (marks item as claimed)
+function updateItemWhenClaimSubmitted(
+  itemId: string,
+  claimantId: string,
+  claimantName: string,
+  claimantUsn: string
+): void {
+  try {
+    const stored = localStorage.getItem(ITEM_STORAGE_KEY)
+    if (!stored) return
+    
+    const items = JSON.parse(stored)
+    const itemIndex = items.findIndex((i: any) => i.id === itemId)
+    
+    if (itemIndex !== -1) {
+      items[itemIndex] = {
+        ...items[itemIndex],
+        claimedBy: {
+          id: claimantId,
+          name: claimantName,
+          usn: claimantUsn,
+        },
+        status: 'Claim Requested',
+        updatedAt: new Date().toISOString(),
+      }
+      localStorage.setItem(ITEM_STORAGE_KEY, JSON.stringify(items))
+    }
+  } catch (err) {
+    console.error('Failed to update item when claim submitted:', err)
+  }
 }
 
 export const useClaimStore = create<ClaimState>()(
@@ -143,9 +173,9 @@ export const useClaimStore = create<ClaimState>()(
           const newClaim: Claim = {
             id: generateClaimId(),
             itemId: payload.itemId,
-            itemTitle: 'Unknown Item', // Will be filled from item data if available
+            itemTitle: 'Unknown Item',
             claimantId: `user-${userUsn}`,
-            claimantName: 'Student', // Will be replaced with actual name
+            claimantName: 'Student',
             claimantUsn: userUsn,
             status: 'Pending',
             description: payload.description,
@@ -163,6 +193,9 @@ export const useClaimStore = create<ClaimState>()(
               myClaims: [newClaim, ...state.myClaims],
             }
           })
+
+          // Also update the item to mark it as claimed
+          updateItemWhenClaimSubmitted(payload.itemId, `user-${userUsn}`, 'Student', userUsn)
 
           return newClaim
         } catch (err) {

@@ -61,6 +61,10 @@ export function ItemDetailPage() {
         itemId: item.id,
         description: claimDesc,
       }, user.usn)
+      
+      // Reload items to reflect the claim (item is now marked as claimed)
+      useItemStore.getState().reloadItemsFromStorage()
+      
       setClaimSubmitted(true)
       setShowClaimModal(false)
       setClaimDesc('')
